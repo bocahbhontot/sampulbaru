@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semua Artikel - Sampul Berita CMS</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <style>
+    body { background: #f5f5f5; }
+    .sidebar { min-height: 100vh; background: #2c3e50; color: white; }
+    .sidebar .nav-link { color: rgba(255,255,255,0.8); padding: 12px 20px; }
+    .sidebar .nav-link:hover, .sidebar .nav-link.active { background: #34495e; color: white; }
+    .main-content { padding: 30px; }
+    .article-card { background: white; border-radius: 10px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 15px; }
+  </style>
+</head>
+<body>
+  <div class="d-flex">
+    <div class="sidebar p-3" style="width: 250px;">
+      <h4 class="mb-4">📰 CMS Panel</h4>
+      <ul class="nav flex-column">
+        <li class="nav-item">
+          <a class="nav-link" href="dashboard.html"><i class="bi bi-speedometer2"></i> Dashboard</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="editor.html"><i class="bi bi-pencil-square"></i> Buat Artikel</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link active" href="articles.html"><i class="bi bi-file-text"></i> Semua Artikel</a>
+        </li>
+        <li class="nav-item" id="userMenu" style="display:none;">
+          <a class="nav-link" href="users.html"><i class="bi bi-people"></i> Manajemen User</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="settings.html"><i class="bi bi-gear"></i> Pengaturan GitHub</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="../index.html" target="_blank"><i class="bi bi-eye"></i> Lihat Website</a>
+        </li>
+        <li class="nav-item mt-4">
+          <a class="nav-link text-danger" href="#" onclick="logout()"><i class="bi bi-box-arrow-right"></i> Logout</a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="main-content flex-grow-1">
+      <h2 class="mb-4">Semua Artikel</h2>
+      <div id="articlesList"></div>
+    </div>
+  </div>
+
+  <script src="../assets/js/core/SecureAuth.js"></script>
+  <script src="../assets/js/core/auth.js"></script>
+  <script src="../assets/js/core/MarkdownStorage.js"></script>
+  <script src="../assets/js/services/GitHubService.js"></script>
+  <script>
+    const session = checkAuth();
+    const storage = new MarkdownStorage();
+    const github = new GitHubService();
+
+    function loadArticles() {
+      const articles = storage.getAllArticles();
+      const html = articles.map(a => `
+        <div class="article-card">
+          <div class="d-flex justify-content-between align-items-start">
+            <div class="flex-grow-1">
+              <h5>${a.title} ${a.featured ? '<span class="badge bg-warning">Featured</span>' : ''}</h5>
+              <p class="text-muted mb-2">${a.excerpt}</p>
+              <small class="text-muted">
+                <i class="bi bi-folder"></i> ${a.category} | 
+                <i class="bi bi-calendar"></i> ${new Date(a.date).toLocaleDateString('id-ID')} |
+                <i class="bi bi-person"></i> ${a.createdByName || a.author}
+              </small>
+            </div>
+            <div class="ms-3">
+              <a href="editor.html?id=${a.id}" class="btn btn-sm btn-warning mb-1"><i class="bi bi-pencil"></i> Edit</a>
+              <button onclick="deleteArticle('${a.id}')" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i> Hapus</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('articlesList').innerHTML = html || '<p class="text-muted">Belum ada artikel</p>';
+    }
+
+    async function deleteArticle(id) {
+      if (confirm('Yakin ingin menghapus artikel ini?')) {
+        const article = storage.getArticleById(id);
+        storage.deleteArticle(id);
+        
+        if (github.isConfigured() && article) {
+          try {
+            await github.deleteMarkdown(article.slug);
+          } catch (error) {
+            console.error('GitHub delete error:', error);
+          }
+        }
+        
+        loadArticles();
+      }
+    }
+
+    function logout() {
+      const auth = new SecureAuth();
+      auth.logout();
+      window.location.href = 'login.html';
+    }
+
+    loadArticles();
+
+    if (session.role === 'admin') {
+      document.getElementById('userMenu').style.display = 'block';
+    }
+  </script>
+</body>
+</html>

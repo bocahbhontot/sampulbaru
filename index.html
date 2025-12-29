@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sampul Berita - Portal Berita Terkini</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="assets/css/base/variables.css">
+  <link rel="stylesheet" href="assets/css/base/reset.css">
+  <link rel="stylesheet" href="assets/css/base/utilities.css">
+  <link rel="stylesheet" href="assets/css/components/navbar.css">
+  <link rel="stylesheet" href="assets/css/components/card.css">
+  <link rel="stylesheet" href="assets/css/components/modal.css">
+  <link rel="stylesheet" href="assets/css/layouts/footer.css">
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top shadow-sm">
+    <div class="container">
+      <a href="index.html">
+        <img src="assets/images/logosampulberita.png" alt="Logo" style="height: 40px; margin-right: 50px;" onerror="this.style.display='none'"> 
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto" id="navCategories">
+          <li class="nav-item">
+            <a class="nav-link" href="index.html">Beranda</a>
+          </li>
+        </ul>
+        <form class="d-flex ms-3" onsubmit="handleSearch(event)">
+          <input class="form-control form-control-sm me-2" type="search" name="q" id="searchInput" placeholder="Cari berita...">
+          <button class="btn btn-dark btn-sm" type="submit"><i class="bi bi-search"></i></button>
+        </form>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container mt-4">
+    <div class="row">
+      <div class="col-lg-8">
+        <div class="featured-section mb-4">
+          <h2 class="section-title mb-3">Berita Utama</h2>
+          <div id="featuredArticles"></div>
+        </div>
+
+        <h2 class="section-title mb-3">Berita Terbaru</h2>
+        <div class="row" id="latestArticles"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer mt-5 py-4">
+    <div class="footer-container">
+      <div class="row">
+        <div class="col-md-4 mb-3">
+          <img src="assets/images/logosampulberita.png" alt="Logo" style="height: 40px; margin-bottom: 10px;" onerror="this.style.display='none'">
+          <p class="text-muted">Portal berita terkini dan terpercaya</p>
+          <div class="social-links">
+            <a href="#" class="text-white me-3"><i class="bi bi-facebook fs-4"></i></a>
+            <a href="#" class="text-white me-3"><i class="bi bi-twitter fs-4"></i></a>
+            <a href="#" class="text-white me-3"><i class="bi bi-instagram fs-4"></i></a>
+            <a href="#" class="text-white"><i class="bi bi-youtube fs-4"></i></a>
+          </div>
+        </div>
+        <div class="col-md-3 mb-3">
+          <ul class="list-unstyled" id="footerCategories"></ul>
+        </div>
+        <div class="col-md-2 mb-3">
+          <ul class="list-unstyled text-muted">
+            <li><a href="#" id="btnRedaksi" class="text-muted text-decoration-none">Redaksi</a></li>
+          </ul>
+        </div>
+        <div class="col-md-3 mb-3">
+          <ul class="list-unstyled text-muted">
+            <li><a href="#" id="btnKontak" class="text-muted text-decoration-none">Kontak</a></li>
+          </ul>
+        </div>
+      </div>
+      <hr class="bg-secondary">
+      <div class="text-center text-muted">
+        <p>&copy; <span id="currentYear"></span> Sampul Berita. All Rights Reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <div id="modalRedaksi" class="custom-modal">
+    <div class="modal-box">
+      <span class="close-btn" onclick="closeModal('modalRedaksi')">&times;</span>
+      <h3>Tim Redaksi Sampul Berita</h3>
+      <div class="modal-scroll">
+        <ul>
+          <li><strong>Pimpinan Redaksi:</strong> Iftitah Ramadhani Annahdhiyyin</li>
+          <li><strong>Reporter:</strong> Iftitah Ramadhani Annahdhiyyin</li>
+          <li><strong>Desain:</strong> Iftitah Ramadhani Annahdhiyyin</li>
+          <li><strong>Iklan:</strong> Iftitah Ramadhani Annahdhiyyin</li>
+          <li><strong>Tim IT:</strong> Iftitah Ramadhani Annahdhiyyin</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalKontak" class="custom-modal">
+    <div class="modal-box">
+      <span class="close-btn" onclick="closeModal('modalKontak')">&times;</span>
+      <h3>Kontak Kami</h3>
+      <div class="modal-scroll">
+        <p><i class="bi bi-envelope"></i> <strong>Email:</strong> sampulberita@gmail.com</p>
+        <p><i class="bi bi-whatsapp"></i> <strong>WhatsApp:</strong> 083134906957</p>
+        <p><i class="bi bi-geo-alt"></i> <strong>Alamat:</strong> Yogyakarta, Indonesia</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/js/core/Config.js"></script>
+  <script src="assets/js/core/Utils.js"></script>
+  <script src="assets/js/core/MarkdownStorage.js"></script>
+  <script src="assets/js/components/UIRenderer.js"></script>
+  <script src="assets/js/components/ModalManager.js"></script>
+  <script>
+    const storage = new MarkdownStorage();
+    
+    function loadHome() {
+      const articles = storage.getAllArticles();
+      const featured = articles.filter(a => a.featured);
+      const categories = [...new Set(articles.map(a => a.category))];
+
+      if (featured.length > 0) {
+        document.getElementById('featuredArticles').innerHTML = renderArticleCard(featured[0], true);
+      }
+
+      document.getElementById('latestArticles').innerHTML = articles.slice(0, 6)
+        .map(a => renderArticleCard(a)).join('');
+
+      document.getElementById('navCategories').innerHTML += UIRenderer.renderNavCategories(categories);
+      document.getElementById('footerCategories').innerHTML = UIRenderer.renderFooterCategories(categories);
+      document.getElementById('currentYear').textContent = new Date().getFullYear();
+    }
+
+    function renderArticleCard(article, featured = false) {
+      return `
+        <div class="${featured ? 'col-12' : 'col-md-6 col-lg-4'} mb-4">
+          <div class="card h-100">
+            <img src="${article.image}" class="card-img-top" alt="${article.title}" style="height: 200px; object-fit: cover;">
+            <div class="card-body">
+              <span class="badge bg-primary mb-2">${article.category}</span>
+              <h5 class="card-title">${article.title}</h5>
+              <p class="card-text text-muted">${article.excerpt}</p>
+              <div class="d-flex justify-content-between align-items-center">
+                <small class="text-muted">${article.author}</small>
+                <small class="text-muted">${new Date(article.date).toLocaleDateString('id-ID')}</small>
+              </div>
+              <a href="article.html?id=${article.id}" class="btn btn-primary btn-sm mt-2">Baca Selengkapnya</a>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleSearch(e) {
+      e.preventDefault();
+      const query = document.getElementById('searchInput').value;
+      if (query) window.location.href = `search.html?q=${encodeURIComponent(query)}`;
+    }
+
+    ModalManager.init();
+    loadHome();
+  </script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+.navbar {
+  background: var(--white-color) !important;
+}
+
+.navbar-brand {
+  color: #856417 !important;
+  font-size: 1.5rem;
+}
+
+.navbar .nav-link {
+  color: var(--secondary-color) !important;
+  transition: color var(--transition-base);
+}
+
+.navbar .nav-link:hover {
+  color: var(--primary-color) !important;
+}

@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /assets/js/core/
+Disallow: /assets/js/services/
+Allow: /
+
+Sitemap: https://yourusername.github.io/sampulberita/sitemap.xml

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Sampul Berita CMS</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <style>
+    body { background: #f5f5f5; }
+    .sidebar { min-height: 100vh; background: #2c3e50; color: white; }
+    .sidebar .nav-link { color: rgba(255,255,255,0.8); padding: 12px 20px; }
+    .sidebar .nav-link:hover, .sidebar .nav-link.active { background: #34495e; color: white; }
+    .main-content { padding: 30px; }
+    .stat-card { background: white; border-radius: 10px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+  </style>
+</head>
+<body>
+  <div class="d-flex">
+    <div class="sidebar p-3" style="width: 250px;">
+      <h4 class="mb-4">📰 CMS Panel</h4>
+      <ul class="nav flex-column">
+        <li class="nav-item">
+          <a class="nav-link active" href="dashboard.html"><i class="bi bi-speedometer2"></i> Dashboard</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="editor.html"><i class="bi bi-pencil-square"></i> Buat Artikel</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="articles.html"><i class="bi bi-file-text"></i> Semua Artikel</a>
+        </li>
+        <li class="nav-item" id="userMenu" style="display:none;">
+          <a class="nav-link" href="users.html"><i class="bi bi-people"></i> Manajemen User</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="settings.html"><i class="bi bi-gear"></i> Pengaturan GitHub</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="../index.html" target="_blank"><i class="bi bi-eye"></i> Lihat Website</a>
+        </li>
+        <li class="nav-item mt-4">
+          <a class="nav-link text-danger" href="#" onclick="logout()"><i class="bi bi-box-arrow-right"></i> Logout</a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="main-content flex-grow-1">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Dashboard</h2>
+        <span class="text-muted">Selamat datang, <strong id="username"></strong></span>
+      </div>
+
+      <div class="row mb-4">
+        <div class="col-md-4">
+          <div class="stat-card">
+            <h6 class="text-muted">Total Artikel</h6>
+            <h2 id="totalArticles">0</h2>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="stat-card">
+            <h6 class="text-muted">Berita Utama</h6>
+            <h2 id="featuredArticles">0</h2>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="stat-card">
+            <h6 class="text-muted">Kategori</h6>
+            <h2 id="totalCategories">0</h2>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <h5 class="mb-3">Artikel Terbaru</h5>
+        <div id="recentArticles"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/js/core/SecureAuth.js"></script>
+  <script src="../assets/js/core/auth.js"></script>
+  <script src="../assets/js/core/MarkdownStorage.js"></script>
+  <script>
+    const session = checkAuth();
+    document.getElementById('username').textContent = session.name;
+
+    const storage = new MarkdownStorage();
+    const articles = storage.getAllArticles();
+    
+    document.getElementById('totalArticles').textContent = articles.length;
+    document.getElementById('featuredArticles').textContent = articles.filter(a => a.featured).length;
+    document.getElementById('totalCategories').textContent = [...new Set(articles.map(a => a.category))].length;
+
+    const recentHtml = articles.slice(0, 5).map(a => `
+      <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+        <div>
+          <strong>${a.title}</strong>
+          <br><small class="text-muted">${a.category} - ${new Date(a.date).toLocaleDateString('id-ID')}</small>
+        </div>
+        <a href="editor.html?id=${a.id}" class="btn btn-sm btn-outline-primary">Edit</a>
+      </div>
+    `).join('');
+    document.getElementById('recentArticles').innerHTML = recentHtml || '<p class="text-muted">Belum ada artikel</p>';
+
+    if (session.role === 'admin') {
+      document.getElementById('userMenu').style.display = 'block';
+    }
+
+    function logout() {
+      const auth = new SecureAuth();
+      auth.logout();
+      window.location.href = 'login.html';
+    }
+  </script>
+</body>
+</html>

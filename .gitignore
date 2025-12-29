@@ -1,0 +1,41 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*~
+
+# Environment variables
+.env
+.env.local
+.env.production
+
+# Sensitive data (DO NOT COMMIT)
+**/config.local.js
+**/secrets.js
+**/*-private.js
+
+# Backup files
+*.backup
+*.bak
+
+# Keep posts directory structure
+!data/posts/
+!data/posts/README.md
+
+# Node modules (if using build tools)
+node_modules/
+
+# Build outputs
+dist/
+build/
